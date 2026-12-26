@@ -1,5 +1,5 @@
 // 3D 경기장: 가을 운동회 운동장, 곰(왼쪽) 대 호랑이(오른쪽)
-import * as T from '../vendor/three.module.js?v=56f03eea';
+import * as T from '../vendor/three.module.js?v=2607a71e';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));

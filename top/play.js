@@ -1,5 +1,5 @@
 // 번개 팽이 태블릿 화면
-import { COL } from './colors.js?v=56f03eea';
+import { COL } from './colors.js?v=2607a71e';
 export function startTopPlay(root, link, me, store) {
   root.classList.add('tp'); root.innerHTML = `
   <section class="pick" hidden><h1>우리 모둠을 고르세요</h1><div class="six"></div></section>

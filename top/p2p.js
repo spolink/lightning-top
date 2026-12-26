@@ -1,6 +1,6 @@
 // 서버 없이 폰끼리 하기. 방을 만든 폰이 심판(TopRoom)을 맡고, 다른 폰은 그 폰에 직접 붙습니다.
 // 폰끼리 처음 서로를 찾을 때만 무료 연결 서비스(PeerJS)를 거치고, 그 뒤에는 거치지 않습니다.
-import { Peer } from '../vendor/peerjs.js?v=56f03eea'; import { TopRoom } from './room.js?v=56f03eea';
+import { Peer } from '../vendor/peerjs.js?v=2607a71e'; import { TopRoom } from './room.js?v=2607a71e';
 const now = () => performance.now(), idOf = c => 'lightningtop-kr-' + c, opt = () => window.__peer || {}, MAX = 12;
 // ---- 심판 폰 ----
 export class Referee {
@@ -12,7 +12,7 @@ export class Referee {
   // 연결 서비스와만 끊긴 것이면 하던 게임은 그대로 두고 새 사람을 받을 수 있게 다시 붙음
   again() { clearTimeout(this.rt); this.rt = setTimeout(() => { if (this.dead) return; const p = this.peer; if (p.destroyed) this.open(); else if (p.disconnected) { try { p.reconnect(); } catch { p.destroy(); this.open(); } } }, 700); }
   wake() { if (!this.dead && (this.peer.destroyed || this.peer.disconnected)) this.again(); }
-  stop(why) { this.dead = true; clearInterval(this.iv); this.peer.destroy(); this.fail?.(why); }
+  stop(why) { this.dead = true; clearInterval(this.iv); this.peer.destroy(); if (why) this.fail?.(why); }
   accept(c) { c.on('open', () => { if (this.conns.size >= MAX) { c.send({ c: 'p', m: { t: 'err', err: 'full' } }); setTimeout(() => c.close(), 500); return; } c.seen = now(); c.bud = 90; c.bt = now(); this.conns.add(c); });
     c.on('data', d => { if (!this.conns.has(c) || !d || typeof d !== 'object' || !d.m || typeof d.m !== 'object') return; const t = now(), m = d.m; c.seen = t; c.bud = Math.min(90, c.bud + (t - c.bt) / 1000 * 60); c.bt = t; if (--c.bud < 0) return;
       const out = ch => o => { if (!c.open) return; if (o.t === 's' && (c.dataChannel?.bufferedAmount || 0) > 32768) return; try { c.send({ c: ch, m: o }); } catch {} };

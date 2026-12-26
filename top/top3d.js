@@ -1,6 +1,6 @@
 // 팽이 경기장 3D: 가을 운동회 운동장 한가운데 황금 고리
-import * as T from '../vendor/three.module.js?v=56f03eea'; import { Arena } from '../js/arena.js?v=56f03eea'; import { TUNE } from './rules.js?v=56f03eea';
-import { COL } from './colors.js?v=56f03eea'; export { COL };
+import * as T from '../vendor/three.module.js?v=2607a71e'; import { Arena } from '../js/arena.js?v=2607a71e'; import { TUNE } from './rules.js?v=2607a71e';
+import { COL } from './colors.js?v=2607a71e'; export { COL };
 const V = (x, y, z) => new T.Vector3(x, y, z), S = 1.12, P5 = 6.28319 / 5, r5 = .8507, h5 = .5257, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), CZ = 1.5;
 const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const bolt = tex(128, 128, c => { c.translate(64, 66); c.scale(.62, .62); c.fillStyle = '#ffe14a'; c.beginPath(); for (const [a, b] of [[14, -84], [-46, 12], [-6, 12], [-18, 84], [48, -20], [6, -20]]) c.lineTo(a, b); c.fill(); });
