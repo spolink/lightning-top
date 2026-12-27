@@ -1,6 +1,6 @@
 // 서버 없이 폰끼리 하기. 방을 만든 폰이 심판(TopRoom)을 맡고, 다른 폰은 그 폰에 직접 붙습니다.
 // 폰끼리 처음 서로를 찾을 때만 무료 연결 서비스(PeerJS)를 거치고, 그 뒤에는 거치지 않습니다.
-import { Peer } from '../vendor/peerjs.js?v=a53f2fbc'; import { TopRoom } from './room.js?v=a53f2fbc'; import { relayHost, relayGuest } from './relay.js?v=a53f2fbc';
+import { Peer } from '../vendor/peerjs.js?v=08055431'; import { TopRoom } from './room.js?v=08055431'; import { relayHost, relayGuest } from './relay.js?v=08055431';
 const now = () => performance.now(), idOf = c => 'lightningtop-kr-' + c, opt = () => window.__peer || {}, MAX = 12;
 // ---- 심판 폰 ----
 export class Referee {

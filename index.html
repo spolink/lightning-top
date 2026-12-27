@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="stylesheet" href="css.css?v=a53f2fbc"><link rel="stylesheet" href="top/top.css?v=a53f2fbc"><title>번개 팽이</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="stylesheet" href="css.css?v=08055431"><link rel="stylesheet" href="top/top.css?v=08055431"><title>번개 팽이</title>
 <style>#host,#play,.side{height:100%}#host,.side{min-height:0}.demo .dock [data-a=full]{display:none}
 .home,.inv{position:fixed;inset:0;z-index:20;background:#1f62d6;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font-size:20px;line-height:1.4}.home[hidden],.inv[hidden]{display:none}
 .home h1,.inv h1{margin:0;font-weight:400;font-size:min(17vw,96px);line-height:1;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}.inv h1{font-size:min(10vw,56px)}.home p,.inv p{margin:0;word-break:keep-all}
@@ -15,7 +15,7 @@
 <section class="inv qr" hidden><h1>QR을 찍으세요</h1><div class="q"></div><p>방 번호 <b class="cd"></b></p><p class="n" role="status"></p><p class="wy hw"></p><button class="mk ok">나도 들어가기</button><button class="sub sh" hidden>카톡으로 주소 보내기</button><button class="out lv">방 나가기</button></section>
 <script type="module">
 // 폰끼리 하기(서버 없음): 방을 만든 폰이 심판을 맡습니다.
-import{Referee,Guest}from'./top/p2p.js?v=a53f2fbc';import{startTopHost}from'./top/host.js?v=a53f2fbc';import{startTopPlay}from'./top/play.js?v=a53f2fbc';import qrcode from'./vendor/qrcode.js?v=a53f2fbc';
+import{Referee,Guest}from'./top/p2p.js?v=08055431';import{startTopHost}from'./top/host.js?v=08055431';import{startTopPlay}from'./top/play.js?v=08055431';import qrcode from'./vendor/qrcode.js?v=08055431';
 const $=q=>document.querySelector(q),hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join(''),get=k=>{try{return JSON.parse(localStorage[k]||'null')}catch{return null}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
 const r=new URLSearchParams(location.search).get('r')||'',newCode=()=>String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
 let K='';function invite(code){const url=location.origin+location.pathname+'?r='+code+(K?'#'+K:''),q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;$('.inv.qr .q').innerHTML=`<svg viewBox="0 0 ${n} ${n}" role="img" aria-label="참가 QR" shape-rendering="crispEdges"><path fill="#2b1a10" d="${d}"/></svg>`;$('.cd').textContent=code;const s=$('.sh');s.hidden=!navigator.share;s.onclick=()=>navigator.share({title:'번개 팽이',text:`번개 팽이 방 ${code}`,url}).catch(()=>{});window.invite=url}

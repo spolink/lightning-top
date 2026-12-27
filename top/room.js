@@ -1,6 +1,6 @@
 // 번개 팽이 방. 기록과 팽이는 '모둠'에 저장합니다. 태블릿은 모둠을 조종하는 리모컨일 뿐이라
 // 끊기거나 다른 태블릿으로 바꿔도 모둠의 기록과 팽이는 그대로 남습니다.
-import { TopGame } from './rules.js?v=a53f2fbc';
+import { TopGame } from './rules.js?v=08055431';
 export const MAX_G = 24, CUP = 7, // 7모둠부터는 5모둠씩 예선을 하는 대회 방식
    TRIES = 3, MINSEC = 1, MAXSEC = 180;
 const PTS = [3, 2, 1], num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b, r3 = v => Math.round(v * 1000) / 1000;
