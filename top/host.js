@@ -1,5 +1,5 @@
 // 번개 팽이 빔 화면
-import { TopStage, COL } from './top3d.js?v=2607a71e'; import { Sound } from '../js/sound.js?v=2607a71e'; import qrcode from '../vendor/qrcode.js?v=2607a71e';
+import { TopStage, COL } from './top3d.js?v=ff0e12df'; import { Sound } from '../js/sound.js?v=ff0e12df'; import qrcode from '../vendor/qrcode.js?v=ff0e12df';
 export function startTopHost(root, link, { demo = false, party = '' } = {}) {   // party: '방장' 또는 '구경'
   if (party) demo = true;
   root.classList.add('host', 'th');
