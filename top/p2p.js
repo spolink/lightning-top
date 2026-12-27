@@ -1,6 +1,6 @@
 // 서버 없이 폰끼리 하기. 방을 만든 폰이 심판(TopRoom)을 맡고, 다른 폰은 그 폰에 직접 붙습니다.
 // 폰끼리 처음 서로를 찾을 때만 무료 연결 서비스(PeerJS)를 거치고, 그 뒤에는 거치지 않습니다.
-import { Peer } from '../vendor/peerjs.js?v=ff0e12df'; import { TopRoom } from './room.js?v=ff0e12df'; import { relayHost, relayGuest } from './relay.js?v=ff0e12df';
+import { Peer } from '../vendor/peerjs.js?v=a53f2fbc'; import { TopRoom } from './room.js?v=a53f2fbc'; import { relayHost, relayGuest } from './relay.js?v=a53f2fbc';
 const now = () => performance.now(), idOf = c => 'lightningtop-kr-' + c, opt = () => window.__peer || {}, MAX = 12;
 // ---- 심판 폰 ----
 export class Referee {
@@ -40,6 +40,6 @@ export class Guest {
     c.on('data', d => { if (c !== this.conn) return; this.seen = now(); const l = this.ch[d?.c]; if (!l || !d.m) return; if (d.m.t === 'q' && d.m.c) l.rtt = Math.round(now() - d.m.c); l.on(d.m); }); c.on('close', () => c === this.conn && this.again()); c.on('iceStateChanged', s => { if (s === 'failed' && c === this.conn) { this.note?.('ice', this.tries); this.again(); } }); }
   again() { if (this.tm) clearTimeout(this.tm); if (this.state === 'on') this.t0 = now(); if (this.via === 'relay') { this.rg = null; if (this.tries > 5) this.via = ''; } this.set('off'); const c = this.conn; this.conn = null; try { c?.close(); } catch {} if (++this.tries % 4 === 0) this.fresh = true; this.tm = setTimeout(() => this.go(), Math.min(1800, 300 * 1.4 ** Math.min(this.tries, 6))); this.at = Infinity; }
   // 막혔을 때 어디까지 됐는지 한 줄로
-  why() { const d = this.d; if (!d) return '연결 서비스에 붙지 못함'; const n = k => d.c[k] || 0; return `방장 폰 응답 ${d.ans ? '있음' : '없음'}, 주소 ${n('host')}/${n('srflx')}/${n('relay')}, ${d.ice || '대기'}`; }
+  why() { const d = this.d; if (!d) return '연결 서비스에 붙지 못함'; const n = k => d.c[k] || 0; return `방장 폰 응답 ${d.ans ? '있음' : '없음'}, 주소 ${n('host')}/${n('srflx')}/${n('relay')}, ${d.ice || '대기'}, 중계 ${this.rg?.r?.ways || '-'}`; }
   beat() { if (!this.conn?.open && now() - this.t0 > 3000) this.detour(); if (this.conn?.open) { if (now() - (this.pg || 0) > 1900) { this.pg = now(); for (const [k, l] of Object.entries(this.ch)) this.put(k, { t: 'p', c: Math.round(now()), r: l.rtt }); } if (now() - this.seen > 6000) this.again(); } else if (now() - this.at > 9000) { this.note?.('ice', this.tries); this.fresh = true; this.again(); } }
 }

@@ -1,5 +1,5 @@
 // 폰끼리 직접 연결이 막힐 때 돌아가는 길. 무료 공개 중계소(MQTT)를 거치되, 내용은 QR에만 든 열쇠로 잠가서 보냅니다.
-const enc = new TextEncoder(), dec = new TextDecoder(), LIST = () => window.__relays || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+const enc = new TextEncoder(), dec = new TextDecoder(), LIST = () => window.__relays || ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }, pack = (h, parts) => { const n = parts.reduce((a, p) => a + p.length, 0), L = []; let x = n; do { let d = x % 128; x = Math.floor(x / 128); if (x) d |= 128; L.push(d); } while (x); const out = new Uint8Array(1 + L.length + n); out[0] = h; out.set(L, 1); let o = 1 + L.length; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
 // ---- 아주 작은 MQTT 3.1.1 (QoS 0) ----
 class Wire {
@@ -24,10 +24,10 @@ export async function relayHost(K, accept) { const k = await lock(K), box = new 
   // 경기장 화면은 모두에게 같으므로 한 번만 보냄
   const all = o => { for (const w of new Set([...G.values()].map(c => c.wire))) box.seal(o, u => w.pub(k.base + '/a', u)); };
   const got = (t, u, w) => box.open(u, m => { if (!Array.isArray(m?.l) || typeof m.i !== 'string' || !/^[a-f0-9]{16}$/.test(m.i)) return; let c = G.get(m.i); if (!c) { if (m.bye || G.size >= 12) return; const sid = rid(4); c = new Conn(l => box.seal({ l, s: sid }, u => c.wire.pub(`${k.base}/g/${m.i}`, u)), () => { G.delete(m.i); box.seal({ bye: 1, s: sid }, u => c.wire.pub(`${k.base}/g/${m.i}`, u)); }); c.wire = w; c.last = -1; G.set(m.i, c); accept(c); c.emit('open'); } if (m.bye) return c.close(); if (!(m.n > c.last)) return; c.last = m.n; c.wire = w; for (const o of m.l) c.emit('data', o); });
-  for (const url of LIST()) W.push(new Wire(url, [k.base + '/h'], got)); return { all, get size() { return G.size; }, end() { for (const c of [...G.values()]) c.close(); setTimeout(() => W.forEach(w => w.end()), 400); } }; }
+  for (const url of LIST()) W.push(new Wire(url, [k.base + '/h'], got)); return { all, get ways() { return W.map(w => w.ok ? 'O' : 'X').join(''); }, get size() { return G.size; }, end() { for (const c of [...G.values()]) c.close(); setTimeout(() => W.forEach(w => w.end()), 400); } }; }
 // ---- 다른 폰 쪽: 두 곳에 물어 먼저 대답하는 곳을 씀 ----
 export async function relayGuest(K) { const k = await lock(K), i = rid(8), box = new Box(k); let n = 0, c = null, sid = '', win = null, W = [], done = null; const end = () => W.forEach(w => w.end());
   const hello = w => box.seal({ i, n: n++, l: [{ c: 'w', m: { t: 'p', c: 1 } }] }, u => w.pub(k.base + '/h', u)); const wait = new Promise(r => done = r);
   const got = (t, u, w) => { if (win && w !== win) return; box.open(u, m => { if (win && w !== win) return; if (!win) { if (m.bye || t.endsWith('/a')) return; win = w; sid = m.s; for (const x of W) if (x !== w) x.end(); c = new Conn(l => box.seal({ i, n: n++, l }, u => win.pub(k.base + '/h', u)), () => { box.seal({ i, n: n++, l: [], bye: 1 }, u => win.pub(k.base + '/h', u)); setTimeout(end, 300); }); done(c); return; } if (!t.endsWith('/a') && m.s !== sid) return c.close(); if (m.bye) return c.close(); for (const o of m.l || []) c.emit('data', o); }); };
   W = LIST().map(url => new Wire(url, [`${k.base}/g/${i}`, k.base + '/a'], got, hello)); const again = setInterval(() => { if (win) return clearInterval(again); for (const w of W) if (w.ok) hello(w); }, 1500);
-  return { wait, stop() { clearInterval(again); if (!win) end(); } }; }
+  return { wait, get ways() { return W.map(w => w.ok ? 'O' : 'X').join(''); }, stop() { clearInterval(again); if (!win) end(); } }; }
